@@ -1,4 +1,4 @@
-<h1 align="center" id="title">CS Timer</h1>
+<h1 align="center" id="title">Quiz Deck</h1>
 
 <p align="center"><img src="https://socialify.git.ci/oiibar/QuizDeck/image?language=1&name=1&owner=1&pattern=Solid&theme=Light" alt="project-image"></p>
 
