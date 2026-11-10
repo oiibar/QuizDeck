@@ -1,5 +1,3 @@
-<h1 align="center">QuizDeck</h1>
-
 <p align="center">
   Flashcards that stick: build decks, study them with flip cards, and test yourself
   with multiple-choice quizzes generated from your own material.
