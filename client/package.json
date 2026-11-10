@@ -1,35 +1,49 @@
 {
-  "name": "nuxt-app",
+  "name": "@quizdeck/web",
+  "version": "1.0.0",
+  "description": "QuizDeck web client (Nuxt 3, Vue 3, Pinia, Tailwind CSS)",
   "private": true,
   "type": "module",
-  "overrides": {
-    "vue": "latest"
+  "engines": {
+    "node": ">=20"
   },
   "scripts": {
-    "build": "nuxt build",
     "dev": "nuxt dev",
-    "generate": "nuxt generate",
+    "build": "nuxt build",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "nuxt typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@nuxt/typescript-build": "^3.0.2",
-    "@nuxtjs/tailwindcss": "^6.12.1",
-    "@pinia/nuxt": "^0.5.2",
-    "@types/vue": "^2.0.0",
-    "date-fns": "^3.6.0",
-    "nuxt": "^3.12.4",
-    "pinia": "^2.2.0",
-    "postinstall": "^0.10.3",
-    "vue": "latest",
-    "vue-toastification": "^2.0.0-rc.5"
+    "@pinia/nuxt": "^0.11.3",
+    "nuxt": "^3.21.11",
+    "pinia": "^3.0.4",
+    "vue": "^3.5.40",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
-    "@nuxt/types": "^2.18.1",
-    "autoprefixer": "^10.4.19",
-    "postcss": "^8.4.40",
-    "tailwindcss": "^3.4.7",
-    "typescript": "^5.5.4",
-    "vue-tsc": "^2.0.29"
+    "@axe-core/playwright": "^4.11.0",
+    "@nuxt/eslint": "~1.9.0",
+    "@nuxt/kit": "~3.21.11",
+    "@nuxt/schema": "~3.21.11",
+    "@nuxt/test-utils": "~3.23.0",
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "@playwright/test": "^1.56.1",
+    "@vue/test-utils": "^2.4.6",
+    "eslint": "^9.39.5",
+    "eslint-config-prettier": "^10.1.8",
+    "h3": "^1.15.4",
+    "happy-dom": "^20.14.6",
+    "prettier": "^3.6.2",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4",
+    "vue-tsc": "^2.2.12"
   }
 }

@@ -1,35 +1,109 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common';
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { randomUUID } from 'crypto';
+import { IncomingMessage, ServerResponse } from 'http';
+import { LoggerModule } from 'nestjs-pino';
 import { AuthModule } from './auth/auth.module';
-import { UserModule } from './user/user.module';
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { FlashcardsModule } from './flashcards/flashcard.module';
-import * as fs from 'fs';
+import { AUTH_THROTTLE_KEY } from './common/decorators/auth-throttle.decorator';
+import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
+import { CsrfOriginMiddleware } from './common/middleware/csrf-origin.middleware';
+import { AppConfigService, ConfigModule } from './config/config.module';
+import { DatabaseModule } from './database/database.module';
+import { DecksModule } from './decks/decks.module';
+import { HealthModule } from './health/health.module';
+import { MetricsInterceptor } from './metrics/metrics.interceptor';
+import { MetricsModule } from './metrics/metrics.module';
+import { UsersModule } from './users/users.module';
+
+const REQUEST_ID_HEADER = 'x-request-id';
+const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{8,64}$/;
 
 @Module({
   imports: [
-    AuthModule,
-    UserModule,
-    FlashcardsModule,
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      // host: 'localhost',
-      // port: 5432,
-      // username: 'postgres',
-      // password: '123',
-      // database: 'quizdeck',
-      // entities: [__dirname + '/**/*.entity{.js, .ts}'],
-      host: 'quizdeck-quizdeck.l.aivencloud.com',
-      port: 20021,
-      username: 'avnadmin',
-      password: 'AVNS_OTnJxYpuQhI0wYKf7xC',
-      database: 'defaultdb',
-      entities: [__dirname + '/**/*.entity{.js, .ts}'],
-      ssl: {
-        rejectUnauthorized: true,
-        ca: fs.readFileSync('src/ca.pem').toString(),
-      },
-      synchronize: true,
+    ConfigModule,
+    LoggerModule.forRootAsync({
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService) => ({
+        pinoHttp: {
+          level: config.get('logLevel'),
+          // Accept a well-formed upstream id (from the proxy) or mint one; echo it back.
+          genReqId: (req: IncomingMessage, res: ServerResponse) => {
+            const incoming = req.headers[REQUEST_ID_HEADER];
+            const id =
+              typeof incoming === 'string' && VALID_REQUEST_ID.test(incoming)
+                ? incoming
+                : randomUUID();
+            res.setHeader(REQUEST_ID_HEADER, id);
+            return id;
+          },
+          customProps: () => ({ service: 'quizdeck-api' }),
+          // Never log credentials, tokens or cookies.
+          redact: {
+            paths: [
+              'req.headers.authorization',
+              'req.headers.cookie',
+              'res.headers["set-cookie"]',
+              'req.body.password',
+              'req.body.currentPassword',
+              'req.body.newPassword',
+              'req.body.token',
+            ],
+            censor: '[redacted]',
+          },
+          serializers: {
+            req: (req: { id: string; method: string; url: string }) => ({
+              id: req.id,
+              method: req.method,
+              url: req.url,
+            }),
+          },
+          autoLogging: {
+            ignore: (req: IncomingMessage) =>
+              req.url?.startsWith('/api/v1/health') === true || req.url === '/metrics',
+          },
+          // JSON in production/test (machine-parsable); pretty in local development.
+          transport:
+            config.get('env') === 'development'
+              ? {
+                  target: 'pino-pretty',
+                  options: { singleLine: true, translateTime: 'SYS:HH:MM:ss' },
+                }
+              : undefined,
+        },
+      }),
     }),
+    ThrottlerModule.forRootAsync({
+      inject: [AppConfigService],
+      useFactory: (config: AppConfigService) => {
+        const t = config.get('throttle');
+        return [
+          { name: 'default', ttl: t.ttlSeconds * 1000, limit: t.limit },
+          // Opt-in via @AuthThrottle(); skipped everywhere else.
+          {
+            name: 'auth',
+            ttl: t.ttlSeconds * 1000,
+            limit: t.authLimit,
+            skipIf: (ctx) => !Reflect.getMetadata(AUTH_THROTTLE_KEY, ctx.getHandler()),
+          },
+        ];
+      },
+    }),
+    DatabaseModule,
+    MetricsModule,
+    HealthModule,
+    UsersModule,
+    AuthModule,
+    DecksModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    { provide: APP_INTERCEPTOR, useExisting: MetricsInterceptor },
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(CsrfOriginMiddleware).forRoutes({ path: '{*splat}', method: RequestMethod.ALL });
+  }
+}
