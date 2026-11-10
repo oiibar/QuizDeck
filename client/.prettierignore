@@ -1,0 +1,8 @@
+.nuxt
+.output
+node_modules
+coverage
+playwright-report
+test-results
+package-lock.json
+public

@@ -1,4 +1,4 @@
-# Nuxt dev/build outputs
+# Nuxt build outputs
 .output
 .data
 .nuxt
@@ -6,19 +6,25 @@
 .cache
 dist
 
-# Node dependencies
+# Dependencies
 node_modules
 
+# Tests
+coverage
+playwright-report
+test-results
+blob-report
+
 # Logs
-logs
 *.log
 
 # Misc
 .DS_Store
-.fleet
 .idea
+.vscode
+.fleet
 
-# Local env files
+# Env
 .env
 .env.*
 !.env.example

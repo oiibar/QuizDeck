@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-bg text-white antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply min-h-screen font-sans;
+  }
+
+  /* One visible, consistent focus style for keyboard users. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-focus ring-offset-2 ring-offset-bg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .page {
+    @apply mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-6 sm:px-6 md:py-10;
+  }
+
+  .card {
+    @apply rounded-xl bg-surface shadow-card;
+  }
+
+  .field-input {
+    @apply w-full rounded-lg border border-surface-raised bg-surface-sunken px-3 py-2.5 text-white placeholder:text-muted/70 transition-colors hover:border-accent/50 focus:border-accent focus-visible:ring-offset-surface-sunken;
+  }
+
+  .field-input[aria-invalid='true'] {
+    @apply border-danger;
+  }
+
+  .sr-only-focusable:not(:focus) {
+    @apply sr-only;
+  }
+}
