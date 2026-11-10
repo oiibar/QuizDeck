@@ -40,7 +40,7 @@
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "h3": "^1.15.4",
-    "happy-dom": "^20.14.6",
+    "happy-dom": "^21.0.4",
     "prettier": "^3.6.2",
     "typescript": "~5.9.3",
     "vitest": "^3.2.4",
