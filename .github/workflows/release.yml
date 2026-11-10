@@ -55,7 +55,7 @@ jobs:
       url: https://${{ vars.DOMAIN }}
     steps:
       - name: Deploy over SSH (backup, migrate, roll out, smoke test)
-        uses: appleboy/ssh-action@v1.2.2
+        uses: appleboy/ssh-action@v1.2.5
         with:
           host: ${{ vars.DEPLOY_HOST }}
           username: ${{ vars.DEPLOY_USER }}
