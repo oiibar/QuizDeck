@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 
 # ---- deps ----
-FROM node:24.11-alpine AS deps
+FROM node:26.13-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 # Skip postinstall (nuxt prepare) here; the build step runs it with sources present.
@@ -15,7 +15,7 @@ COPY . .
 RUN npx nuxt prepare && npx nuxt build
 
 # ---- runtime: only the self-contained .output, non-root ----
-FROM node:24.11-alpine AS runtime
+FROM node:26.13-alpine AS runtime
 ARG APP_VERSION=dev
 ENV NODE_ENV=production \
     APP_VERSION=${APP_VERSION} \
